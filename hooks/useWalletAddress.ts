@@ -5,5 +5,6 @@ export const useWalletAddress = (walletAddress: string) => {
     queryKey: ["walletTransactions", walletAddress],
     queryFn: () => getWalletTransactions(walletAddress),
     enabled: walletAddress.length > 0,
+    staleTime: 1000 * 30 * 60,
   });
 };

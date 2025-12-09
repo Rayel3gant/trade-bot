@@ -14,12 +14,16 @@ const Page = () => {
   const { data: walletBalance, refetch } = useBalance({
     address: address,
   });
+  const { data: walletTransactions, refetch: walletTxnsRefetch } =
+    useWalletAddress(address || "");
+  const { data: sepoliaTxns, isLoading } = useSepoliaTransactions(!address);
   useEffect(() => {
     if (!window.ethereum) return;
     const provider = new ethers.providers.Web3Provider(window.ethereum);
 
     const onNewBlock = () => {
       refetch();
+      walletTxnsRefetch();
     };
 
     provider.on("block", onNewBlock);
@@ -27,9 +31,8 @@ const Page = () => {
     return () => {
       provider.off("block", onNewBlock);
     };
-  }, [refetch]);
-  const { data: walletTransactions } = useWalletAddress(address || "");
-  const { data: sepoliaTxns, isLoading } = useSepoliaTransactions();
+  }, [refetch, walletTxnsRefetch]);
+
   return (
     <div className="text-white w-11/12 lg:w-3/4 mx-auto">
       {walletBalance && (
@@ -39,7 +42,7 @@ const Page = () => {
       )}
       {address && walletTransactions && (
         <div className="mt-4 mb-8 lg:mb-20">
-          <TransactionTable data={getRecentTransactions(walletTransactions!)} />
+          <TransactionTable data={walletTransactions!} />
         </div>
       )}{" "}
       {!address && (
